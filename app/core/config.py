@@ -4,6 +4,10 @@ from functools import lru_cache
 
 class Settings(BaseSettings):
     DATABASE_URL: str
+    JWT_ALGORITHM: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
+    REFRESH_TOKEN_EXPIRE_DAYS: int
+    SECRET_KEY : str
 
 
     model_config = SettingsConfigDict(
