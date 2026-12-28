@@ -1,10 +1,11 @@
 import re
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from app.module.authentication.exceptions import InvalidPasswordException
-
+from datetime import datetime
+from uuid import UUID
 
 class UserCreate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     email: EmailStr
     password: str = Field(min_length= 8, max_length=128)
@@ -20,7 +21,7 @@ class UserCreate(BaseModel):
         missing: list[str] = []
 
         if len(value) < 8:
-            missing.append("min_length_12")
+            missing.append("min_length_8")
         if not re.search(r"[A-Z]", value):
             missing.append("uppercase")
         if not re.search(r"[a-z]", value):
@@ -39,3 +40,14 @@ class UserCreate(BaseModel):
             )
 
         return value
+
+
+
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    email: EmailStr
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime|None
