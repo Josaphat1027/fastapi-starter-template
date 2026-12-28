@@ -1,0 +1,55 @@
+# Byte-compiled / fichiers optimisés / caches Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environnements virtuels
+.venv/
+venv/
+ENV/
+env/
+.conda/
+
+# Variables d'environnement et secrets (FastAPI / Pydantic Settings)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Base de données locales (SQLite / migrations temporaires)
+*.db
+*.sqlite
+*.sqlite3
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Visual Studio Code (garder settings.json / extensions.json si partagés)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
