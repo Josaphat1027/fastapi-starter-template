@@ -2,6 +2,7 @@ from app.module.users.models.users import User
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select 
 from uuid import UUID
+from app.module.rbac.models.roles import Role
 
 
 async def create_user(user: User, db: AsyncSession) -> User:
@@ -18,3 +19,4 @@ async def get_user_by_id(user_id: UUID, db: AsyncSession) -> User | None:
     stmt = select(User).where(User.id == user_id)
     result = await db.execute(stmt)
     return result.scalar_one_or_none()
+

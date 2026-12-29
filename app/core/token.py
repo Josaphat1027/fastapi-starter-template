@@ -59,9 +59,9 @@ def decode_jwt(
     
     if type == TokenType.ACCESS:
       return user_id
-    if not payload["jit"] :
+    if not payload["jti"] :
         raise InvalidTokenException(message="Invalid token id", code="INVALID_TOKEN_ID")
-    token_id = UUID(payload["jit"])
+    token_id = UUID(payload["jti"])
     return user_id, token_id
     
 

@@ -1,14 +1,14 @@
 from typing import TYPE_CHECKING
 from datetime import datetime
 import uuid
-from sqlalchemy import Boolean, DateTime, String, func,text
+from sqlalchemy import Boolean, DateTime, String, func,text, ForeignKey
 import uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base import Base
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 if TYPE_CHECKING:
     from app.module.authentication.models.users_sessions import UserSession
-
+    from app.module.rbac.models.roles import Role
 class User(Base):
     __tablename__ = "users"
 
@@ -17,6 +17,11 @@ class User(Base):
         primary_key=True,
         default=uuid.uuid4,
         server_default=text("gen_random_uuid()") 
+    )
+    role_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("roles.id", ondelete="RESTRICT"), 
+        nullable=False
     )
     email: Mapped[str] = mapped_column(
         String(255),
@@ -52,3 +57,8 @@ class User(Base):
     back_populates="user",
     cascade="all, delete-orphan",
 )
+
+    role : Mapped["Role"] = relationship(
+        "Role",
+        back_populates="users"
+    )

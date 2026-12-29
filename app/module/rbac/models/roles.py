@@ -1,13 +1,14 @@
 from typing import TYPE_CHECKING
 from datetime import datetime, timezone
 import uuid
-from sqlalchemy import DateTime,String, text, func, Uuid
+from sqlalchemy import DateTime,String, text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base import Base
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from app.module.rbac.models.permissions_roles import RolePermission
 if TYPE_CHECKING:
     from app.module.users.models.users import User
-
+    from app.module.rbac.models.permissions import Permission
 
 
 class Role(Base):
@@ -33,3 +34,11 @@ class Role(Base):
         back_populates="role",
         cascade="save-update, merge"
     )
+
+    permissions: Mapped[list["Permission"]] = relationship(
+        "Permission",
+        secondary=RolePermission.__table__,
+        back_populates= "roles",
+         cascade="save-update, merge"
+
+)

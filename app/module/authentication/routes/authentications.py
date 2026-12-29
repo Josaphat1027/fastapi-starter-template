@@ -1,4 +1,4 @@
-from fastapi import APIRouter,Depends, Response, Cookie
+from fastapi import APIRouter,Depends, Response, Cookie, Request
 from app.module.users.schema.users import UserCreate, UserResponse
 from app.database.dependance import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,7 +36,8 @@ async def login(data: UserLogin, response: Response, db: AsyncSession =Depends(g
     return TokenResponse(access_token= token_response["access_token"])
 
 @router.post("/logout",status_code=204)
-async def logout(response: Response, current_user: User = Depends(get_current_user), db: AsyncSession= Depends(get_db), refresh_token: str | None = Cookie(default=None)):
+async def logout(response: Response,request: Request,  current_user: User = Depends(get_current_user), db: AsyncSession= Depends(get_db)):
+    refresh_token = request.cookies.get("refresh_token")
     await authentications_service.logout(current_user,refresh_token, db)
     response.delete_cookie(
         key= "refresh_token",
@@ -48,7 +49,8 @@ async def logout(response: Response, current_user: User = Depends(get_current_us
     )
 
 
-@router.post("/refresh")
-async def renew_token(refresh_token: str|None = Cookie(default=None), db: AsyncSession = Depends(get_db)):
+@router.post("/refresh", response_model=TokenResponse, status_code=201)
+async def renew_token(request : Request, db: AsyncSession = Depends(get_db)):
+    refresh_token = request.cookies.get("refresh_token")
     token = await authentications_service.renew_token(refresh_token,db)
     return TokenResponse(access_token=token)

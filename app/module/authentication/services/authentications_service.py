@@ -36,7 +36,7 @@ async def login(data: UserLogin, db: AsyncSession) -> dict:
     )
 
     try:
-         await repositories_user_sessions.create_session(sessions)
+         await repositories_user_sessions.create_session(sessions, db)
     except IntegrityError as exc:
         raise UserSessionIntegrityException() from exc
 

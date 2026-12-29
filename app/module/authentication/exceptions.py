@@ -63,3 +63,21 @@ class UnauthorizedException(AppException):
         details: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(message, code=code, status_code=status_code, details=details)
+
+
+
+class ForbiddenException(AppException):
+    def __init__(
+        self,
+        message: str = "Forbidden",
+        *,
+        code: str = "FORBIDDEN",
+        status_code: int = 403,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            message,
+            code=code,
+            status_code=status_code,
+            details=details,
+        )

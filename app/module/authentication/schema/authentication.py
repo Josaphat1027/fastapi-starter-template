@@ -9,7 +9,8 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
 
-
+class DefaultRole(StrEnum):
+    ROLE = "user"
 class UserLogin(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 

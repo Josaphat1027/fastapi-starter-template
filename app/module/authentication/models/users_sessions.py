@@ -23,8 +23,8 @@ class UserSession(Base):
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
     )
-    refresh_token_jti: Mapped[str] = mapped_column(
-        String(),
+    refresh_token_jti: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
         unique=True,
         nullable=False,
     )

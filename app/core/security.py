@@ -27,7 +27,7 @@ def verify_and_update_password(
 
 
 def hash_refresh_token(refresh_token: str )-> str:
-    return hashlib.sha256(refresh_token).hexdigest()
+    return hashlib.sha256(refresh_token.encode("utf-8")).hexdigest()
 
 
 def verify_refresh_token(
