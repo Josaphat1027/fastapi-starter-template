@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int
     REFRESH_TOKEN_EXPIRE_DAYS: int
     SECRET_KEY : str
+    LOG_LEVEL: str = "INFO"
 
 
     model_config = SettingsConfigDict(
