@@ -3,10 +3,10 @@ from uuid import uuid4, UUID
 import jwt
 from jwt.exceptions import InvalidTokenError
 from app.core.config import settings
-from app.module.authentication.exceptions import InvalidTokenException
+from app.module.authentication.exceptions import InvalidTokenException, UnauthorizedException
 from app.module.authentication.schema.authentication import TokenType
-
-
+from app.module.authentication.repositories import repositories_user_sessions
+from sqlalchemy.ext.asyncio import AsyncSession
 
 def _create_token(user_id: UUID, token_type: TokenType, expires_delta: timedelta) -> str|tuple:
     now = datetime.now(timezone.utc)
@@ -18,9 +18,9 @@ def _create_token(user_id: UUID, token_type: TokenType, expires_delta: timedelta
         "exp": now + expires_delta,
     }
     if token_type == TokenType.ACCESS:
-     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     if token_type == TokenType.REFRESH:
-     return payload["jti"], jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM), payload["exp"]
+     return payload["jti"], jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM), payload["exp"]
 
 
 def create_access_token(user_id: UUID) -> str:
@@ -37,23 +37,39 @@ def create_refresh_token(user_id: UUID) -> tuple:
         token_type=TokenType.REFRESH,
         expires_delta=timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
     )
-
-
-def renew_access_token(refresh_token: str) -> str:
+def decode_jwt(
+    token: str,
+    type: TokenType
+) -> UUID:
     try:
         payload = jwt.decode(
-            refresh_token,
-            settings.SECRET_KEY,
-            algorithms=[settings.JWT_ALGORITHM],
+            token,
+            key=settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM],
         )
     except InvalidTokenError as exc:
         raise InvalidTokenException() from exc
 
-    if payload.get("type") != TokenType.REFRESH:
+    if payload["type"]!= type:
         raise InvalidTokenException(message="Invalid token type", code="INVALID_TOKEN_TYPE")
+    
+    if not( payload["sub"] or isinstance(payload["sub"], str)):
+        raise InvalidTokenException(message="Invalid token sub", code="INVALID_TOKEN_SUB")
+    user_id = UUID(payload["sub"])
+    
+    if type == TokenType.ACCESS:
+      return user_id
+    if not payload["jit"] :
+        raise InvalidTokenException(message="Invalid token id", code="INVALID_TOKEN_ID")
+    token_id = UUID(payload["jit"])
+    return user_id, token_id
+    
 
-    user_id = payload.get("sub")
-    if not user_id:
-        raise InvalidTokenException(message="Invalid user id", code="INVALID_USER_ID")
-
-    return create_access_token(user_id)
+async def renew_access_token(refresh_token: str, db: AsyncSession) -> str:
+    
+    user_id, token_id = decode_jwt(refresh_token, TokenType.REFRESH )
+    resultat = await repositories_user_sessions.verify_session(user_id,token_id, db)
+    if resultat:
+      return create_access_token(user_id)
+    else:
+       raise UnauthorizedException()

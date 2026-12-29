@@ -52,3 +52,14 @@ class UserSessionIntegrityException(AppException):
             status_code=status_code,
             details=details,
         )
+
+class UnauthorizedException(AppException):
+    def __init__(
+        self,
+        message: str = "Unauthorized",
+        *,
+        code: str = "UNAUTHORIZED",
+        status_code: int =401,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message, code=code, status_code=status_code, details=details)
