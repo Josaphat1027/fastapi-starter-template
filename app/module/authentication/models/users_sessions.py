@@ -1,9 +1,10 @@
 from typing import TYPE_CHECKING
 from datetime import datetime
 from uuid import UUID, uuid4
-from sqlalchemy import DateTime, ForeignKey, Index, String, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base import Base
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 if TYPE_CHECKING:
  from app.module.users.models.users import User
 
@@ -12,10 +13,13 @@ class UserSession(Base):
     __tablename__ = "user_sessions"
 
     id: Mapped[UUID] = mapped_column(
+       PG_UUID(as_uuid=True),
         primary_key=True,
         default=uuid4,
+        server_default= text("gen_random_uuid()") 
     )
     user_id: Mapped[UUID] = mapped_column(
+       PG_UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
     )
@@ -48,5 +52,5 @@ class UserSession(Base):
         back_populates="sessions")
 
     __table_args__ = (
-        Index("ix_user_sessions_user_revoked", "user_id", "revoked_at"),
+        Index("ix_user_sessions_user_revoked", "user_id","refresh_token_jti","revoked_at"),
     )

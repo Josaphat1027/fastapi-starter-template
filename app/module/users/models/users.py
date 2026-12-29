@@ -1,10 +1,11 @@
 from typing import TYPE_CHECKING
 from datetime import datetime
 import uuid
-from sqlalchemy import Boolean, DateTime, String, func
+from sqlalchemy import Boolean, DateTime, String, func,text
 import uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base import Base
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 if TYPE_CHECKING:
     from app.module.authentication.models.users_sessions import UserSession
 
@@ -12,8 +13,10 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
         primary_key=True,
         default=uuid.uuid4,
+        server_default=text("gen_random_uuid()") 
     )
     email: Mapped[str] = mapped_column(
         String(255),
