@@ -11,7 +11,8 @@ from app.module.authentication.exceptions import UnauthorizedException
 bearer_scheme = HTTPBearer(auto_error=False)
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme), db: AsyncSession = Depends(get_db)):
-    
+    if not credentials:
+        raise UnauthorizedException()
     if credentials.scheme.lower() != "bearer":
         raise UnauthorizedException()
     if not credentials:
