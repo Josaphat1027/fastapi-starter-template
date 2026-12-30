@@ -22,8 +22,8 @@ async def get_user_permission(permission: tuple, db: AsyncSession , user_id: UUI
     .where(Permission.name.in_(permission))
 
 )
-    result = await db.scalars(stmt).all()
-    return result
+    result = await db.scalars(stmt)
+    return result.all()
 
 
 

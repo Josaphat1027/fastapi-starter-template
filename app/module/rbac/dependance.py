@@ -8,7 +8,7 @@ from app.module.users.models.users import User
 
 
 
-async def require_permission(*permissions: str, require_all: bool = True):
+def require_permission(*permissions: str, require_all: bool = True):
 
     async def permission_checker(
         current_user: User = Depends(get_current_user),
