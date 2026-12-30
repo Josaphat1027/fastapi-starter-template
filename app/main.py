@@ -1,12 +1,13 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI
 from app.database.config import engine
 from app.registry.routes import router
 from app.registry import models
 from app.registry.exception import register_exception_handlers
 from app.core.logging import setup_logging
 from app.core.middleware import execution_time_middleware
-from app.module.rbac.dependance import require_permission
+
+
 setup_logging()
 
 
